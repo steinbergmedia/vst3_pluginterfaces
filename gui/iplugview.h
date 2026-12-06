@@ -78,11 +78,9 @@ const FIDString kPlatformTypeUIView = "UIView"; ///< UIView pointer. (iOS)
  * See https://standards.freedesktop.org/xembed-spec/xembed-spec-latest.html */
 const FIDString kPlatformTypeX11EmbedWindowID = "X11EmbedWindowID"; ///< X11 Window ID. (X11)
 
-/** The parent parameter in IPlugView::attached() is a wl_surface pointer.
- * The plug-in should create a wl_surface and attach it to the parent surface as a wl_subsurface.
- * The plug-in should not connect to the system compositor to do so, but use
- * IWaylandHost::openWaylandConnection().
- * See https://wayland.freedesktop.org/docs/html */
+/** The host must pass nullptr as the parent parameter in IPlugView::attached().
+ * The plug-in obtains the parent wl_surface from IWaylandFrame::getWaylandSurface() on the
+ * connection it uses for its own surface. See \ref waylandFrame. */
 const FIDString kPlatformTypeWaylandSurfaceID = "WaylandSurfaceID"; ///< Wayland Surface ID.
 /**@}*/
 //------------------------------------------------------------------------
@@ -144,7 +142,8 @@ public:
 	    Note that the parent is owned by the caller and you are not allowed to alter it in any way
 		other than adding your own views.
 	    Note that in this call the plug-in could call a IPlugFrame::resizeView ()!
-	    \param parent : platform handle of the parent window or view
+	    \param parent : platform handle of the parent window or view.
+	                    Must be nullptr for kPlatformTypeWaylandSurfaceID.
 	    \param type : \ref platformUIType which should be created */
 	virtual tresult PLUGIN_API attached (void* parent, FIDString type) = 0;
 

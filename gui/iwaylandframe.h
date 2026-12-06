@@ -44,10 +44,11 @@ struct ViewRect;
  * The IWaylandHost interface can be created via IHostApplication::createInstance. As the interface
  * may be required early, the host should pass IHostApplication to the plug-in using
  * IPluginFactory3::setHostContext.\n
- * When opening a plug-in window, the host calls IPlugView::attached() with the parent pointer set
- * to the wl_surface of the parent frame (with an unknown surface role).
- * The plug-in creates a wl_surface and must assign the wl_subsurface role using the given parent
- * pointer.\n
+ * To attach a Wayland view, the host must first pass its IPlugFrame to IPlugView::setFrame()
+ * and then call IPlugView::attached(nullptr, kPlatformTypeWaylandSurfaceID).
+ * The plug-in queries that frame for IWaylandFrame and calls IWaylandFrame::getWaylandSurface()
+ * with the wl_display it uses to create its own wl_surface. The returned wl_surface is the
+ * parent to use when assigning the wl_subsurface role to the plug-in surface.\n
  * The plug-in is responsible for resizing the subsurface accordingly.\n
  * In order to create additional windows (dialogs, menus, tooltips etc.), the plug-in can use the
  * IWaylandFrame interface, which is implemented by the host's IPlugFrame object.\n
@@ -98,7 +99,8 @@ class IWaylandFrame : public FUnknown
 {
 public:
 //------------------------------------------------------------------------
-	/** Get the parent Wayland surface.
+	/** Get the parent wl_surface for this view on the given wl_display.
+	 * Pass the connection from IWaylandHost::openWaylandConnection() used for the plug-in surface.
 	 * The plug-in must not change the state of the parent surface.
 	 * \note [UI-thread & plugView] */
 	virtual wl_surface* PLUGIN_API getWaylandSurface (wl_display* display) = 0;
